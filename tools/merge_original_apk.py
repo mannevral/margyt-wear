@@ -202,8 +202,16 @@ def merge(base_apk, dex_zip, output):
         if len(original_dex) != 3: raise ValueError(f"Expected 3 base DEX files, found {original_dex}")
         if "classes4.dex" in names: raise ValueError("Base APK already has classes4.dex")
         manifest = patch_manifest(base.read("AndroidManifest.xml"))
-        dex = payload.read("classes.dex")
-        if not dex.startswith(b"dex\n"): raise ValueError("Payload is not a DEX file")
+        dex_names = sorted(
+            (n for n in payload.namelist() if re.fullmatch(r"classes(?:[2-9][0-9]*)?\.dex|classes\.dex", n)),
+            key=lambda n: 1 if n == "classes.dex" else int(re.search(r"classes([0-9]+)", n).group(1))
+        )
+        if not dex_names: raise ValueError("DEX payload archive contains no classes*.dex files")
+        dex_files = []
+        for offset, name in enumerate(dex_names, start=4):
+            dex = payload.read(name)
+            if not dex.startswith(b"dex\\n"): raise ValueError(f"{name} is not a DEX file")
+            dex_files.append((f"classes{offset}.dex", dex))
         with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as out:
             for info in base.infolist():
                 name = info.filename
