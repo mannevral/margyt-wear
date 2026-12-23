@@ -40,7 +40,7 @@ jobs:
           mkdir -p build/dex-payload
           while IFS= read -r dex; do
             unzip -p app/build/outputs/apk/debug/app-debug.apk "$dex" > "build/dex-payload/$dex"
-          done < <(unzip -Z1 app/build/outputs/apk/debug/app-debug.apk | grep -E '^classes([0-9]+)?\.dex | sort -V)
+          done < <(unzip -Z1 app/build/outputs/apk/debug/app-debug.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V)
           cd build/dex-payload
           zip -q ../wear-dex-payload.zip ./*.dex
 
