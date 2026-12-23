@@ -30,14 +30,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.ui.PlayerView
-import cat.narezany.margytplus.data.FeedPage
-import cat.narezany.margytplus.data.FeedUser
 import cat.narezany.margytplus.data.FeedVideo
 import cat.narezany.margytplus.data.mobile.MobileRepository
 import cat.narezany.margytplus.data.mobile.NativeComment
 import cat.narezany.margytplus.data.mobile.NativeProfile
-import cat.narezany.margytplus.data.mobile.SearchPage
-import cat.narezany.margytplus.data.mobile.WebAccountTransport
+import cat.narezany.margytplus.data.SearchPage
+import cat.narezany.margytplus.WebAccountTransport
 import cat.narezany.margytplus.ui.FeedPlayback
 import kotlinx.coroutines.launch
 

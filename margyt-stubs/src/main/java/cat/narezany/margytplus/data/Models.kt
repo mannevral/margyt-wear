@@ -38,6 +38,15 @@ data class FeedUser(
     val avatar: String = ""
 )
 
+data class SearchPage(
+    val users: List<FeedUser> = emptyList(),
+    val videos: List<FeedVideo> = emptyList(),
+    val cursor: Long = 0,
+    val hasMore: Boolean = false,
+    val searchId: String = "",
+    val exactHandleOnly: Boolean = false
+)
+
 data class FeedPhoto(val urls: List<String> = emptyList(), val width: Int = 0, val height: Int = 0)
 data class FeedMusic(val id: String = "", val title: String = "", val author: String = "", val cover: String = "")
 data class FeedTag(val id: String = "", val name: String = "", val start: Int = 0, val end: Int = 0)
