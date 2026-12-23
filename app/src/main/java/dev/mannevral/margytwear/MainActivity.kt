@@ -175,7 +175,7 @@ private fun MargyTWear(repository: MobileRepository) {
                 if (video == null) EmptyPanel("Видео не выбрано") { screen = Screen.Feed }
                 else CommentsPanel(repository, video, onBack = { screen = Screen.Feed })
             }
-            Screen.Search -> SearchPanel(repository, onVideo = { video -> selectedVideo = video; screen = Screen.Feed })
+            Screen.Search -> SearchPanel(repository, onVideo = { video -> selectedVideo = video; videos = listOf(video); cursor = 0L; hasMore = false; screen = Screen.Feed })
             Screen.Profile -> ProfilePanel(repository, accountName)
             Screen.Settings -> SettingsPanel(accountName, onLogout = {
                 repository.logout()
