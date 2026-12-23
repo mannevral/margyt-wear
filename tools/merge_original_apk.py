@@ -4,6 +4,9 @@ import argparse
 import re
 import struct
 import zipfile
+import os
+import shutil
+import subprocess
 
 NO = 0xFFFFFFFF
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
@@ -224,6 +227,23 @@ def merge(base_apk, dex_zip, output):
                     out.writestr(info, base.read(name))
             for name, dex in dex_files:
                 out.writestr(name, dex, compress_type=zipfile.ZIP_STORED)
+
+    # Rewriting the ZIP changes local-header offsets. Android cannot reliably
+    # extract uncompressed .so files unless the final APK is zipaligned again.
+    # Align native libraries to 16 KiB for modern Android page sizes.
+    has_native_libs = any(n.startswith("lib/") and n.endswith(".so") for n in names)
+    zipalign = shutil.which("zipalign")
+    if has_native_libs and not zipalign:
+        raise RuntimeError(
+            "Base APK contains native libraries, but zipalign was not found. "
+            "Install Android SDK Build-Tools and add zipalign to PATH, then rerun."
+        )
+    if zipalign:
+        aligned = output + ".aligned"
+        subprocess.run([zipalign, "-P", "16", "-f", "4", output, aligned], check=True)
+        subprocess.run([zipalign, "-c", "-P", "16", "-v", "4", aligned], check=True)
+        os.replace(aligned, output)
+
     total = sum(len(dex) for _, dex in dex_files)
     print(f"Merged 3 original DEX files + {len(dex_files)} Wear DEX file(s) ({total:,} bytes): {output}")
 
