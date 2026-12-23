@@ -1,0 +1,84 @@
+name: Build installable MargyT Wear APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_apk_url:
+        description: Direct download URL of the original MargyTPlus APK (APK file, not a webpage)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: wear/dex-integration
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android Build Tools
+        run: sdkmanager "build-tools;35.0.0"
+
+      - name: Build Wear DEX payload
+        run: |
+          gradle --no-daemon :app:assembleDebug
+          mkdir -p build/dex-payload
+          while IFS= read -r dex; do
+            unzip -p app/build/outputs/apk/debug/app-debug.apk "$dex" > "build/dex-payload/$dex"
+          done < <(unzip -Z1 app/build/outputs/apk/debug/app-debug.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V)
+          cd build/dex-payload
+          zip -q ../wear-dex-payload.zip ./*.dex
+
+      - name: Download original MargyTPlus APK
+        env:
+          BASE_APK_URL: ${{ inputs.base_apk_url }}
+        run: |
+          curl --fail --location --retry 3 "$BASE_APK_URL" -o original-MargyTPlus.apk
+          file original-MargyTPlus.apk
+          test "$(head -c 4 original-MargyTPlus.apk)" = "PK"
+
+      - name: Merge Wear client and align native libraries
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          python3 tools/merge_original_apk.py \
+            --base-apk original-MargyTPlus.apk \
+            --dex-zip build/wear-dex-payload.zip \
+            --output MargyTPlus-Wear-unsigned.apk
+
+      - name: Sign APK
+        run: |
+          keytool -genkeypair -v \
+            -keystore wear-signing.jks \
+            -storepass "${{ github.run_id }}-wear" \
+            -keypass "${{ github.run_id }}-wear" \
+            -alias margytwear \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=MargyT Wear Build"
+          apksigner sign \
+            --ks wear-signing.jks \
+            --ks-pass "pass:${{ github.run_id }}-wear" \
+            --key-pass "pass:${{ github.run_id }}-wear" \
+            --out MargyTPlus-Wear.apk MargyTPlus-Wear-unsigned.apk
+          apksigner verify --verbose MargyTPlus-Wear.apk
+          zipalign -c -P 16 -v 4 MargyTPlus-Wear.apk
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MargyTPlus-Wear
+          path: MargyTPlus-Wear.apk
+          if-no-files-found: error
+          retention-days: 14
