@@ -7,21 +7,15 @@ android {
     namespace = "dev.mannevral.margytwear"
     compileSdk = 35
     defaultConfig {
-        applicationId = "dev.mannevral.margytwear"
+        applicationId = "dev.mannevral.margytwear.dexpayload"
         minSdk = 30
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-wear"
+        versionCode = 2
+        versionName = "0.2.0-dex-payload"
     }
     buildTypes {
-        release {
-            isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-        debug {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
-        }
+        debug { isMinifyEnabled = false }
+        release { isMinifyEnabled = false }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -33,13 +27,14 @@ android {
 }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.02.00"))
-    implementation("androidx.activity:activity-compose:1.10.1")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("androidx.media3:media3-exoplayer:1.5.1")
-    implementation("androidx.media3:media3-ui:1.5.1")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    compileOnly(project(":margyt-stubs"))
+    compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.1.10")
+    compileOnly("androidx.activity:activity-compose:1.10.1")
+    compileOnly("androidx.compose.ui:ui")
+    compileOnly("androidx.compose.ui:ui-tooling-preview")
+    compileOnly("androidx.compose.foundation:foundation")
+    compileOnly("androidx.compose.material3:material3")
+    compileOnly("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    compileOnly("androidx.media3:media3-exoplayer:1.5.1")
+    compileOnly("androidx.media3:media3-ui:1.5.1")
 }

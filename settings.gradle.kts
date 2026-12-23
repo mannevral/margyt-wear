@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "MargyTWear"
-include(":app")
+include(":app", ":margyt-stubs")
