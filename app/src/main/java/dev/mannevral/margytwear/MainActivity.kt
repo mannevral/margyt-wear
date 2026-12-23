@@ -43,22 +43,29 @@ private enum class Screen { Feed, Comments, Search, Profile, Settings }
 
 class MainActivity : ComponentActivity() {
     private lateinit var repository: MobileRepository
+    private lateinit var webTransport: WebAccountTransport
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        repository = MobileRepository(applicationContext, WebAccountTransport(applicationContext))
+        webTransport = WebAccountTransport(this)
+        repository = MobileRepository(this, webTransport)
         setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize(), color = Color(0xFF08080D)) {
-                    MargyTWear(repository)
+                    MargyTWear(repository, webTransport)
                 }
             }
         }
     }
+
+    override fun onDestroy() {
+        if (::webTransport.isInitialized) webTransport.close()
+        super.onDestroy()
+    }
 }
 
 @Composable
-private fun MargyTWear(repository: MobileRepository) {
+private fun MargyTWear(repository: MobileRepository, webTransport: WebAccountTransport) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var screen by remember { mutableStateOf(Screen.Feed) }
@@ -78,7 +85,9 @@ private fun MargyTWear(repository: MobileRepository) {
             val account = repository.getAccount()
             accountReady = account != null
             accountName = account?.let { it.displayName.ifBlank { it.username } }.orEmpty()
-            if (accountReady) {
+            if (account != null) {
+                runCatching { webTransport.ready(account, "https://www.tiktok.com") }
+                    .onFailure { error = it.message ?: "Не удалось восстановить веб-сессию" }
                 runCatching { repository.feed(0L, false) }
                     .onSuccess { page -> videos = page.items; cursor = page.cursor; hasMore = page.hasMore }
                     .onFailure { error = it.message ?: "Не удалось загрузить ленту" }
@@ -93,7 +102,9 @@ private fun MargyTWear(repository: MobileRepository) {
         val account = repository.getAccount()
         accountReady = account != null
         accountName = account?.displayName?.ifBlank { account.username }.orEmpty()
-        if (accountReady) {
+        if (account != null) {
+            runCatching { webTransport.ready(account, "https://www.tiktok.com") }
+                .onFailure { error = it.message ?: "Не удалось восстановить веб-сессию" }
             runCatching { repository.feed(0L, false) }
                 .onSuccess { page -> videos = page.items; cursor = page.cursor; hasMore = page.hasMore }
                 .onFailure { error = it.message ?: "Не удалось загрузить ленту" }

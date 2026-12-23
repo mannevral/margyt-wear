@@ -7,6 +7,8 @@ import cat.narezany.margytplus.data.mobile.MobileAccount
 import cat.narezany.margytplus.data.mobile.NativeProfile
 
 class WebAccountTransport(context: Context) : AccountWebApi {
+    suspend fun ready(account: MobileAccount, page: String) {}
+    fun close() {}
     override suspend fun collect(account: MobileAccount, video: FeedVideo, liked: Boolean) = false
     override suspend fun comments(account: MobileAccount, videoId: String, cursor: Long, parentId: String) = ""
     override suspend fun follow(account: MobileAccount, profile: NativeProfile, liked: Boolean) = 0

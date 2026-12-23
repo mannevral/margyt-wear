@@ -86,3 +86,8 @@ The APK's `kotlin-tooling-metadata.json` and `META-INF/*.version` entries identi
 - Media3: 1.5.1 (also observed in DEX strings)
 
 The Wear payload compiler dependencies should match these versions rather than merely use a nearby current release. This reduces binary-compatibility risk when the new activity shares the original APK's Compose, Kotlin and coroutine runtime.
+
+
+## Web-account transport lifecycle
+
+A further DEX trace shows that `WebAccountTransport.ready(account, page)` creates a hidden WebView, restores the web account context, and attaches it to the supplied Activity window. It must not be constructed with `applicationContext`. The Wear activity now owns a `WebAccountTransport(this)`, passes that same instance to `MobileRepository`, calls `ready(account, "https://www.tiktok.com")` after session restoration, and closes it from `onDestroy()`. This is required for operations routed through the original web-account API (likes, comments, search, follow/collect actions) when the persisted session is marked as a web session.
