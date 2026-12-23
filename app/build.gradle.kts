@@ -28,13 +28,15 @@ android {
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.02.00"))
     compileOnly(project(":margyt-stubs"))
-    compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.1.10")
-    compileOnly("androidx.activity:activity-compose:1.10.1")
+    compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.1.21")
+    compileOnly("androidx.activity:activity-compose:1.10.0")
     compileOnly("androidx.compose.ui:ui")
     compileOnly("androidx.compose.ui:ui-tooling-preview")
     compileOnly("androidx.compose.foundation:foundation")
     compileOnly("androidx.compose.material3:material3")
     compileOnly("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     compileOnly("androidx.media3:media3-exoplayer:1.5.1")
     compileOnly("androidx.media3:media3-ui:1.5.1")
 }

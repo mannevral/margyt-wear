@@ -13,6 +13,6 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
-    compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.1.10")
+    compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.1.21")
     compileOnly("androidx.media3:media3-ui:1.5.1")
 }

@@ -70,3 +70,19 @@ The patcher must add `android.hardware.type.watch`, add a standalone Wear OS met
 - APK DEX merging and binary manifest patching need a successful end-to-end install test.
 
 This is a candidate integration strategy, not a completed or verified build. If the class-loader and manifest merge test succeeds, it preserves far more original behavior than a from-scratch port.
+
+
+## Runtime versions recovered from the original APK
+
+The APK's `kotlin-tooling-metadata.json` and `META-INF/*.version` entries identify the original build stack:
+
+- Kotlin Gradle plugin: 2.1.21
+- Gradle: 8.11.1
+- Compose UI and Foundation: 1.7.8
+- Compose Material 3: 1.3.1
+- Activity Compose: 1.10.0
+- Lifecycle runtime: 2.8.7
+- kotlinx.coroutines: 1.9.0
+- Media3: 1.5.1 (also observed in DEX strings)
+
+The Wear payload compiler dependencies should match these versions rather than merely use a nearby current release. This reduces binary-compatibility risk when the new activity shares the original APK's Compose, Kotlin and coroutine runtime.
