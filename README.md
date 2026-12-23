@@ -29,7 +29,7 @@ The Wear UI is wired to the original repository and playback classes:
 - Logout.
 - Rotary-crown navigation for the feed and rotary scrolling for comment/search lists.
 
-The DEX payload has been built and statically checked against the supplied APK: all referenced MargyTPlus method and class descriptors resolve in the original three DEX files. This is not yet a substitute for an install/runtime test on the OnePlus Watch 4; session restore, login, feed responses and playback still need on-device verification.
+The DEX payload has been built and statically checked against the supplied APK: the current build has 82 payload classes, 11 referenced original classes and 43 referenced original method descriptors; every reference resolves in the original three DEX files and no compile-only stubs are packaged. This is not yet a substitute for an install/runtime test on the OnePlus Watch 4; session restore, login, feed responses and playback still need on-device verification.
 
 ## Build the Wear DEX payload
 
@@ -42,6 +42,12 @@ python3 tools/merge_original_apk.py \
   --base-apk /path/to/original-MargyTPlus.apk \
   --dex-zip /path/to/downloaded-margyt-wear-dex-artifact.zip \
   --output MargyTPlus-Wear-unsigned.apk
+```
+
+Optionally run the static linkage checker against the exact base APK before merging:
+
+```sh
+python3 tools/verify_payload_against_base.py --base-apk /path/to/original-MargyTPlus.apk --dex-zip /path/to/downloaded-margyt-wear-dex-artifact.zip
 ```
 
 Then sign the merged APK with your own Android signing key, for example:
