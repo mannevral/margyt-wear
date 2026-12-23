@@ -290,11 +290,11 @@ private fun VideoPage(
             modifier = Modifier.fillMaxWidth().weight(1f)
         )
         Spacer(Modifier.height(5.dp))
-        Text(video.author.ifBlank { "@\${video.authorHandle}" }, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(video.author.ifBlank { "@${video.authorHandle}" }, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Text(video.description, color = Color.White, fontSize = 10.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("\${if (liked) "♥" else "♡"} \${video.likes}", color = if (liked) Color(0xFFFF6B8A) else Color.White, fontSize = 11.sp)
+            Text("${if (liked) "♥" else "♡"} ${video.likes}", color = if (liked) Color(0xFFFF6B8A) else Color.White, fontSize = 11.sp)
             Button(onClick = onLike, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 2.dp)) { Text(if (liked) "Unlike" else "Like", fontSize = 10.sp) }
             Button(onClick = onComments, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 2.dp)) { Text("Comments", fontSize = 10.sp) }
         }
@@ -429,9 +429,9 @@ private fun ProfilePanel(repository: MobileRepository, accountName: String) {
         Text(profile?.handle?.let { "@$it" }.orEmpty(), color = Color(0xFFB8A0FF), fontSize = 11.sp)
         Text(profile?.bio.orEmpty(), color = Color.LightGray, fontSize = 10.sp, maxLines = 3)
         Spacer(Modifier.height(6.dp))
-        Text("Подписчики \${profile?.followers ?: 0}", color = Color.White, fontSize = 10.sp)
-        Text("Подписки \${profile?.following ?: 0}", color = Color.White, fontSize = 10.sp)
-        Text("Видео \${profile?.videoCount ?: 0}", color = Color.White, fontSize = 10.sp)
+        Text("Подписчики ${profile?.followers ?: 0}", color = Color.White, fontSize = 10.sp)
+        Text("Подписки ${profile?.following ?: 0}", color = Color.White, fontSize = 10.sp)
+        Text("Видео ${profile?.videoCount ?: 0}", color = Color.White, fontSize = 10.sp)
         error?.let { Text(it, color = Color(0xFFFF8A80), fontSize = 9.sp) }
     }
 }
