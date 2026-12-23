@@ -19,13 +19,19 @@ jobs:
         with:
           gradle-version: "8.11.1"
       - name: Build Wear UI payload
+        shell: bash
         run: |
           gradle --no-daemon :app:assembleDebug
           mkdir -p build/dex-payload
-          unzip -p app/build/outputs/apk/debug/app-debug.apk classes.dex > build/dex-payload/classes.dex
-          test -s build/dex-payload/classes.dex
-          zip -j build/margyt-wear-dex.zip build/dex-payload/classes.dex
+          DEX_FILES=$(unzip -Z1 app/build/outputs/apk/debug/app-debug.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V)
+          test -n "$DEX_FILES"
+          while IFS= read -r dex; do
+            unzip -p app/build/outputs/apk/debug/app-debug.apk "$dex" > "build/dex-payload/$dex"
+            printf '%s: ' "$dex"
+            wc -c < "build/dex-payload/$dex"
+          done <<< "$DEX_FILES"
+          grep -aRl 'Ldev/mannevral/margytwear/MainActivity;' build/dex-payload
       - uses: actions/upload-artifact@v4
         with:
           name: margyt-wear-dex
-          path: build/margyt-wear-dex.zip
+          path: build/dex-payload/*.dex

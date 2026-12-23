@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Merge the Wear UI DEX into a user-supplied MargyTPlus APK and patch its manifest."""
 import argparse
+import re
 import struct
 import zipfile
 
@@ -213,8 +214,10 @@ def merge(base_apk, dex_zip, output):
                     continue
                 else:
                     out.writestr(info, base.read(name))
-            out.writestr("classes4.dex", dex, compress_type=zipfile.ZIP_STORED)
-    print(f"Merged 3 original DEX files + classes4.dex ({len(dex):,} bytes): {output}")
+            for name, dex in dex_files:
+                out.writestr(name, dex, compress_type=zipfile.ZIP_STORED)
+    total = sum(len(dex) for _, dex in dex_files)
+    print(f"Merged 3 original DEX files + {len(dex_files)} Wear DEX file(s) ({total:,} bytes): {output}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
