@@ -21,7 +21,7 @@ jobs:
       - name: Build Wear UI payload
         shell: bash
         run: |
-          python3 -m py_compile tools/merge_original_apk.py tools/verify_dex_payload.py
+          python3 -m py_compile tools/merge_original_apk.py tools/verify_dex_payload.py tools/verify_payload_against_base.py
           gradle --no-daemon :app:assembleDebug
           mkdir -p build/dex-payload
           DEX_FILES=$(unzip -Z1 app/build/outputs/apk/debug/app-debug.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V)
