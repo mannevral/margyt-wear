@@ -35,7 +35,7 @@ The DEX payload has been built and statically checked against the supplied APK: 
 
 The GitHub Actions workflow builds the UI and publishes the `margyt-wear-dex` artifact. The artifact contains all generated `classes*.dex` shards, not a standalone installable APK.
 
-To merge it with the original MargyTPlus APK:
+To merge it with the original MargyTPlus APK, install Android SDK Build-Tools and make sure `zipalign` is available in `PATH`. The merge script now performs and verifies 16 KiB native-library alignment automatically before signing:
 
 ```sh
 python3 tools/merge_original_apk.py \
@@ -57,7 +57,7 @@ apksigner sign --ks your-release-key.jks \
   --out MargyTPlus-Wear.apk MargyTPlus-Wear-unsigned.apk
 ```
 
-The merge script keeps the original resources/assets and three DEX files, adds the Wear DEX shards, and patches the binary manifest to:
+The merge script keeps the original resources/assets and three DEX files, adds the Wear DEX shards, patches the binary manifest, then runs `zipalign -P 16` and verifies the result. Sign only after this alignment step. The manifest changes:
 
 - declare `android.hardware.type.watch`;
 - mark the app standalone for Wear OS;
