@@ -2,11 +2,6 @@ name: Build installable MargyT Wear APK
 
 on:
   workflow_dispatch:
-    inputs:
-      base_apk_url:
-        description: Direct download URL of the original MargyTPlus APK (APK file, not a webpage)
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -47,11 +42,11 @@ jobs:
           cd build/dex-payload
           zip -q ../wear-dex-payload.zip ./*.dex
 
-      - name: Download original MargyTPlus APK
-        env:
-          BASE_APK_URL: ${{ inputs.base_apk_url }}
+      - name: Download original MargyTPlus APK from repository
         run: |
-          curl --fail --location --retry 3 "$BASE_APK_URL" -o original-MargyTPlus.apk
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/mannevral/margyt-wear/main/8cb43aca73d8c19338f434f8.apk \
+            -o original-MargyTPlus.apk
           file original-MargyTPlus.apk
           python3 -c "import zipfile; assert zipfile.is_zipfile('original-MargyTPlus.apk'), 'The supplied URL did not return an APK/ZIP file'"
 
