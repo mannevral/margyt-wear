@@ -31,6 +31,12 @@ The Wear UI is wired to the original repository and playback classes:
 
 The DEX payload has been built and statically checked against the supplied APK: the current build has 82 payload classes, 11 referenced original classes and 43 referenced original method descriptors; every reference resolves in the original three DEX files and no compile-only stubs are packaged. This is not yet a substitute for an install/runtime test on the OnePlus Watch 4; session restore, login, feed responses and playback still need on-device verification.
 
+## Build an installable APK in GitHub Actions
+
+Open **Actions → Build installable MargyT Wear APK → Run workflow** on the `wear/dex-integration` branch. Paste a **direct download URL** for the original MargyTPlus APK into `base_apk_url`. The workflow builds the Wear DEX payload, downloads the supplied base APK, merges the payload, performs 16 KiB native-library alignment, signs the result with a temporary CI key, and uploads `MargyTPlus-Wear.apk` as a workflow artifact.
+
+Download the APK from the completed run under **Artifacts**. The artifact is retained for 14 days. The original APK is not committed to this repository. Because each run uses a new temporary signing key, uninstall a previous test build before installing a newly generated APK.
+
 ## Build the Wear DEX payload
 
 The GitHub Actions workflow builds the UI and publishes the `margyt-wear-dex` artifact. The artifact contains all generated `classes*.dex` shards, not a standalone installable APK.
