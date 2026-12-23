@@ -48,7 +48,7 @@ jobs:
         run: |
           curl --fail --location --retry 3 "$BASE_APK_URL" -o original-MargyTPlus.apk
           file original-MargyTPlus.apk
-          test "$(head -c 4 original-MargyTPlus.apk)" = "PK"
+          python3 -c "import zipfile; assert zipfile.is_zipfile('original-MargyTPlus.apk'), 'The supplied URL did not return an APK/ZIP file'"
 
       - name: Merge Wear client and align native libraries
         run: |
@@ -60,6 +60,7 @@ jobs:
 
       - name: Sign APK
         run: |
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
           keytool -genkeypair -v \
             -keystore wear-signing.jks \
             -storepass "${{ github.run_id }}-wear" \
