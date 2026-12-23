@@ -1,42 +1,77 @@
 # MargyT Wear
 
-Wear OS adaptation workspace for the uploaded MargyTPlus APK.
+Wear OS port of MargyTPlus for a standalone round-screen TikTok client.
 
-## Current status
+## Architecture
 
-This branch is the first Wear OS UI/build scaffold, not a finished TikTok port.
+This branch no longer tries to recreate TikTok networking from scratch. It builds a small Wear UI DEX payload against compile-only API stubs matching the supplied MargyTPlus APK, then merges that payload into the original APK.
 
-- Compose-based round-screen layout.
-- Feed page navigation by swipe and rotary crown.
-- Rotary scrolling for comments and list screens.
-- Media3 dependencies are present; the real video source/player adapter is not connected yet.
-- Search, profile, and settings are interface placeholders until the APK's data/auth flows are recovered.
+The new Wear activity directly calls the original compiled classes:
 
-## Build
+- `MobileRepository` for session restore, feed, likes, comments, publishing, search and profile.
+- `WebAccountTransport` for the original web-account transport.
+- `TikTokWebLoginActivity` for the existing TikTok web login flow.
+- `FeedPlayback` for the original Media3 playback path, including the original TikTok media data source, headers, cookies and cache behavior.
 
-Requires JDK 17 and Android SDK 35. With Gradle 8.11.1:
+The `margyt-stubs` module exists only to compile against the original class descriptors. It is compile-only and must never be packaged into the final APK. The CI verifier checks this.
+
+## Current implementation status
+
+The Wear UI is wired to the original repository and playback classes:
+
+- Session restoration and existing TikTok login activity.
+- Real feed paging.
+- Original video playback controller.
+- Like action.
+- Comment loading and publishing.
+- Video search.
+- Own profile.
+- Logout.
+- Rotary-crown navigation for the feed and rotary scrolling for comment/search lists.
+
+The DEX payload has been built and statically checked against the supplied APK: all referenced MargyTPlus method and class descriptors resolve in the original three DEX files. This is not yet a substitute for an install/runtime test on the OnePlus Watch 4; session restore, login, feed responses and playback still need on-device verification.
+
+## Build the Wear DEX payload
+
+The GitHub Actions workflow builds the UI and publishes the `margyt-wear-dex` artifact. The artifact contains all generated `classes*.dex` shards, not a standalone installable APK.
+
+To merge it with the original MargyTPlus APK:
 
 ```sh
-gradle --no-daemon :app:assembleDebug
+python3 tools/merge_original_apk.py \
+  --base-apk /path/to/original-MargyTPlus.apk \
+  --dex-zip /path/to/downloaded-margyt-wear-dex-artifact.zip \
+  --output MargyTPlus-Wear-unsigned.apk
 ```
 
-The CI workflow builds a debug APK and publishes it as a workflow artifact.
+Then sign the merged APK with your own Android signing key, for example:
 
-## Porting notes
+```sh
+apksigner sign --ks your-release-key.jks \
+  --out MargyTPlus-Wear.apk MargyTPlus-Wear-unsigned.apk
+```
 
-The supplied APK is a compiled MargyTPlus application, not an Android source project. Its DEX code and resources must be inspected before replacing its authentication, API, feed, comments, and playback layers. No TikTok APK, proprietary TikTok resources, credentials, or signing keys are included in this repository.
+The merge script keeps the original resources/assets and three DEX files, adds the Wear DEX shards, and patches the binary manifest to:
 
-The Wear target currently uses package ID `dev.mannevral.margytwear`, minSdk 30, and targetSdk 35. The original APK's package and login/session behavior must not be copied blindly to Wear OS.
+- declare `android.hardware.type.watch`;
+- mark the app standalone for Wear OS;
+- register the Wear activity as the launcher;
+- hide the original phone MainActivity from the watch launcher.
 
-## Planned work
+The original APK is deliberately not stored in this public repository. Supply the exact MargyTPlus build used for reverse engineering.
 
-1. Recover and document the APK's actual data and authentication boundaries.
-2. Connect real feed items and playable media URLs.
-3. Replace sample comments with the real comments repository.
-4. Implement search and profile data flows.
-5. Audit every scrollable surface for rotary input.
-6. Profile memory, battery, startup, and APK size on OnePlus Watch 4.
+## Important installation note
 
-## Attribution and licensing
+The final APK keeps the original package name `cat.narezany.margytplus` but is signed with a different certificate after modification. Uninstall any existing MargyTPlus installation from the watch before installing the port. The phone installation on a separate device is unaffected.
 
-Preserve applicable upstream notices and attribution requirements when integrating upstream MargyT code. Do not redistribute proprietary TikTok application code or assets.
+## Project layout
+
+- `app/` — Wear UI code; compiled into a DEX payload.
+- `margyt-stubs/` — compile-only signatures for classes supplied by the original APK.
+- `docs/reverse-engineering/` — recovered architecture and DEX call maps.
+- `tools/merge_original_apk.py` — DEX merge and binary-manifest patcher.
+- `tools/verify_dex_payload.py` — checks the Wear entry point and rejects packaged stubs.
+
+## Licensing
+
+The original MargyTPlus APK is a user-supplied compiled artifact and is not redistributed here. Preserve applicable upstream notices and attribution requirements. Do not include TikTok credentials or private session data in the repository.
