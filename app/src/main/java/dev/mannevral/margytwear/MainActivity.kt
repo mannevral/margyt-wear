@@ -294,7 +294,8 @@ private fun VideoPage(
         Text(video.description, color = Color.White, fontSize = 10.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("${if (liked) "♥" else "♡"} ${video.likes}", color = if (liked) Color(0xFFFF6B8A) else Color.White, fontSize = 11.sp)
+            val likeLabel = (if (liked) "♥" else "♡") + " " + video.likes
+            Text(likeLabel, color = if (liked) Color(0xFFFF6B8A) else Color.White, fontSize = 11.sp)
             Button(onClick = onLike, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 2.dp)) { Text(if (liked) "Unlike" else "Like", fontSize = 10.sp) }
             Button(onClick = onComments, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 2.dp)) { Text("Comments", fontSize = 10.sp) }
         }
