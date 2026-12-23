@@ -77,7 +77,7 @@ private fun MargyTWear(repository: MobileRepository) {
             runCatching { repository.restoreAccount(false) }
             val account = repository.getAccount()
             accountReady = account != null
-            accountName = account?.displayName?.ifBlank { account.username }.orEmpty()
+            accountName = account?.let { it.displayName.ifBlank { it.username } }.orEmpty()
             if (accountReady) {
                 runCatching { repository.feed(0L, false) }
                     .onSuccess { page -> videos = page.items; cursor = page.cursor; hasMore = page.hasMore }
